@@ -27,6 +27,7 @@ type EPDK struct {
 	SeedFile  string
 	ListFile  string
 	MovesFile string
+	FixedList bool
 	Area      *BBox
 
 	cacheDir     string
@@ -78,7 +79,7 @@ func (e *EPDK) Restore(dir string) {
 	e.cacheDir = dir
 	readJSON(e.MovesFile, &e.moves)
 	var list []epdkStation
-	if !readCache(dir, cacheList, &list) || len(usable(list)) == 0 {
+	if e.FixedList || !readCache(dir, cacheList, &list) || len(usable(list)) == 0 {
 		list = nil
 		readJSON(e.ListFile, &list)
 	}
@@ -261,7 +262,7 @@ func (e *EPDK) Fetch(ctx context.Context, b BBox) ([]Station, error) {
 		return nil, nil
 	}
 	now := time.Now()
-	if now.After(e.blockedUntil) && now.After(e.listRetryAt) && (e.listAt.IsZero() || now.Sub(e.listAt) > 6*time.Hour) {
+	if (!e.FixedList || e.list == nil) && now.After(e.blockedUntil) && now.After(e.listRetryAt) && (e.listAt.IsZero() || now.Sub(e.listAt) > 6*time.Hour) {
 		if err := e.refreshList(ctx); err != nil {
 			if e.list == nil {
 				return nil, err

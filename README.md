@@ -51,7 +51,7 @@ Araç yazılımın uyumlu değilse program herhangi bir değişiklik yapmadan du
 
 **Araç yeniden başlatılırsa:** Program otomatik olarak başlamaz. Yeniden etkinleştirmek için `start` komutunu çalıştır.
 
-**Güncelleme:** Yeni paketi mevcut dosyaların üzerine çıkart, ekranı yeniden başlat ve ardından `start` komutunu çalıştır.
+**Güncelleme:** Yeni paketi mevcut dosyaların üzerine çıkart, ekranı yeniden başlat ve ardından `start` komutunu çalıştır. İstasyon listesi ve konumları paketin içindedir, araç bunları indirmez. Yeni açılan istasyonlar yeni paketle gelir.
 
 **Dikkat:** Program çalışırken `xpin exceptions list` komutunu çalıştırma ve `/sys/kernel/security/xpin/exceptions` dosyasını açıp okuma. Bu işlemler sistemin çökmesine neden olabilir. `xpin exceptions clear` komutunu da kullanma; bu komut aracın kendi izinlerini de siler.
 
@@ -59,7 +59,7 @@ Araç yazılımın uyumlu değilse program herhangi bir değişiklik yapmadan du
 
 | Dosya | Görevi |
 |---|---|
-| `charge-bridge` | İstasyon, fiyat ve doluluk bilgilerini indirir. |
+| `charge-bridge` | Soket, fiyat ve doluluk bilgilerini indirir. |
 | `charge-inject` | `charge-hook.so` dosyasını `ptrace` ve `dlopen` kullanarak çalışan arayüze (`QtCar`) yükler. |
 | `charge-hook.so` | İstasyonları haritaya ekler. |
 | `charge.sh` | Kurulum ve kaldırma işlemlerini yönetir. |
