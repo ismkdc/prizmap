@@ -28,8 +28,6 @@ type Config struct {
 	HideOperators []string
 	FollowCar     bool
 	MemoryMB      int64
-	OCMKey        string
-	OCMFile       string
 	OverpassURL   string
 	OCPI          []OCPI
 	OCPIDumps     []OCPIDump
@@ -69,12 +67,6 @@ func (c Config) sources() []Source {
 	}
 	for _, f := range c.Files {
 		out = append(out, File{f})
-	}
-	if c.OCMFile != "" {
-		out = append(out, OCMFile{c.OCMFile})
-	}
-	if c.OCMKey != "" {
-		out = append(out, OCM{c.OCMKey})
 	}
 	if c.OverpassURL != "" {
 		out = append(out, OSM{c.OverpassURL})
@@ -138,7 +130,7 @@ func (b *Bridge) fresh(src Source, last snapshot, now time.Time) bool {
 	case *OCPIDump:
 		return !last.at.IsZero() && now.Sub(last.at) < 5*time.Minute &&
 			distance(last.center, b.center) < src.radius()*1000/3
-	case OCM, OCMFile, OSM:
+	case OSM:
 		return !last.at.IsZero() &&
 			now.Sub(last.at) < time.Duration(b.cfg.StaticHours)*time.Hour &&
 			distance(last.center, b.center) < b.cfg.RadiusKM*1000/3

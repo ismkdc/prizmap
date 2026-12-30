@@ -9,7 +9,6 @@ import (
 	"net/url"
 	"os"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -72,98 +71,6 @@ func ParsePrice(text string) *Price {
 		return nil
 	}
 	return &Price{Currency: currencies[strings.ToUpper(m[2])], PerKWh: v}
-}
-
-type OCM struct{ Key string }
-
-type ocmPOI struct {
-	ID             int
-	NumberOfPoints int
-	UsageCost      string
-	OperatorInfo   *struct{ Title, WebsiteURL, PhonePrimaryContact string }
-	UsageType      *struct{ Title string }
-	StatusType     *struct{ IsOperational *bool }
-	AddressInfo    struct {
-		Title, AddressLine1, Town, StateOrProvince, AccessComments string
-		Latitude, Longitude                                        float64
-		Country                                                    *struct{ Title string }
-	}
-	Connections []struct {
-		PowerKW       float64
-		Quantity      int
-		CurrentTypeID int
-	}
-}
-
-func (o OCM) Fetch(ctx context.Context, b BBox) ([]Station, error) {
-	q := url.Values{
-		"output": {"json"}, "maxresults": {"10000"}, "verbose": {"false"},
-		"boundingbox": {fmt.Sprintf("(%f,%f),(%f,%f)", b.South, b.West, b.North, b.East)},
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.openchargemap.io/v3/poi?"+q.Encode(), nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("X-API-Key", o.Key)
-	var pois []ocmPOI
-	if err := getJSON(req, &pois); err != nil {
-		return nil, err
-	}
-	return fromOCM(pois), nil
-}
-
-type OCMFile struct{ Path string }
-
-func (o OCMFile) Fetch(_ context.Context, b BBox) ([]Station, error) {
-	raw, err := os.ReadFile(o.Path)
-	if err != nil {
-		return nil, err
-	}
-	var pois []ocmPOI
-	if err := json.Unmarshal(raw, &pois); err != nil {
-		return nil, err
-	}
-	pois = slices.DeleteFunc(pois, func(p ocmPOI) bool {
-		a := p.AddressInfo
-		return a.Latitude < b.South || a.Latitude > b.North || a.Longitude < b.West || a.Longitude > b.East
-	})
-	return fromOCM(pois), nil
-}
-
-func fromOCM(pois []ocmPOI) []Station {
-	var out []Station
-	for _, p := range pois {
-		if p.StatusType != nil && p.StatusType.IsOperational != nil && !*p.StatusType.IsOperational {
-			continue
-		}
-		a := p.AddressInfo
-		s := Station{
-			Key: fmt.Sprintf("ocm:%d", p.ID), Lat: a.Latitude, Lng: a.Longitude,
-			Street: a.AddressLine1, City: a.Town, State: a.StateOrProvince,
-			Instructions: a.AccessComments, Public: true, Price: ParsePrice(p.UsageCost),
-		}
-		if a.Country != nil {
-			s.Country = a.Country.Title
-		}
-		if p.OperatorInfo != nil {
-			s.Operator, s.Website, s.Phone = p.OperatorInfo.Title, p.OperatorInfo.WebsiteURL, p.OperatorInfo.PhonePrimaryContact
-		}
-		if p.UsageType != nil {
-			s.Public = !strings.HasPrefix(p.UsageType.Title, "Private")
-		}
-		for _, c := range p.Connections {
-			s.MaxPowerKW = max(s.MaxPowerKW, c.PowerKW)
-			s.Stalls += max(c.Quantity, 1)
-		}
-		if p.NumberOfPoints > 0 {
-			s.Stalls = p.NumberOfPoints
-		}
-		s.Name = firstOf(a.Title, s.Operator, "Charging Station")
-		if s.Valid() && !strings.HasPrefix(s.Operator, "Tesla") {
-			out = append(out, s)
-		}
-	}
-	return out
 }
 
 type OSM struct{ URL string }

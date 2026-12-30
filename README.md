@@ -64,7 +64,7 @@ Araç yazılımın uyumlu değilse program hiçbir şeyi değiştirmeden durur. 
 | `charge-hook.so` | İstasyonları haritaya ekler |
 | `charge.sh` | Kurulum ve kaldırma komutları |
 | `config.json` | Ayarlar |
-| `epdk_list.json`, `epdk_seed.json`, `ocm.json` | Paketle birlikte gelen istasyon ve fiyat verileri |
+| `epdk_list.json`, `epdk_seed.json` | Paketle birlikte gelen istasyon ve fiyat verileri |
 | `logos.json`, `charge_logos/` | Firma logoları |
 
 Bu dosyalar `charge-bridge/` klasöründe. Programların kaynak kodu ise `src/` içinde:
@@ -123,7 +123,6 @@ Doğrudan çağrılan fonksiyonlar:
 ## Veri kaynakları
 
 - [EPDK](https://www.epdk.gov.tr): istasyon, fiyat ve doluluk
-- [Open Charge Map](https://openchargemap.org) ve katkıcıları, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yalnızca gereken alanlar pakete eklendi.
 - [NDW](https://opendata.ndw.nu): Hollanda istasyonları
 
 Firma adları ve logoları sahiplerine aittir, yalnızca istasyonları ayırt etmek için kullanılır. Tesla, Tesla, Inc. şirketinin tescilli markasıdır.

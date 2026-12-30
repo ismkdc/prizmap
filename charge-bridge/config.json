@@ -5,7 +5,6 @@
   "PollSeconds": 30,
   "FollowCar": true,
   "LogosFile": "logos.json",
-  "OCMFile": "ocm.json",
   "OCPIDumps": [
     {
       "Locations": "https://opendata.ndw.nu/charging_point_locations_ocpi.json.gz",
