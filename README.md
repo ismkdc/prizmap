@@ -64,6 +64,7 @@ Araç yazılımın uyumlu değilse program herhangi bir değişiklik yapmadan du
 | `charge-hook.so` | İstasyonları haritaya ekler. |
 | `charge.sh` | Kurulum ve kaldırma işlemlerini yönetir. |
 | `epdk_list.json`, `epdk_seed.json` | Paketle birlikte gelen istasyon ve fiyat verilerini içerir. |
+| `epdk_moves.json` | Konumu düzeltilen istasyonları içerir. |
 | `logos.json`, `charge_logos/` | Şarj ağı işletmecilerinin logolarını içerir. |
 
 Bu dosyalar Releases sayfasındaki `charge-bridge.tar.gz` paketinde bulunur. Programların kaynak kodları ise `src/` klasöründedir:

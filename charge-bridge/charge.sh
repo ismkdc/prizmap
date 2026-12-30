@@ -132,7 +132,7 @@ start() {
   rm -rf "$RUNTIME/log"
   mkdir -p "$RUNTIME"
   chmod 755 "$RUNTIME"
-  for file in logos.json epdk_seed.json epdk_list.json; do stage "$file" 644; done
+  for file in logos.json epdk_seed.json epdk_list.json epdk_moves.json; do stage "$file" 644; done
   for file in charge-inject charge-bridge; do
     stage "$file" 755
     trust "$RUNTIME/$file" || fail "XPin exception refused for $file, interface untouched"

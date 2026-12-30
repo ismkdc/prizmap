@@ -9,7 +9,7 @@ func defaults() Config {
 		EPDK: &EPDK{
 			URL: "https://sarjtr.epdk.gov.tr/sarjet/api", UserAgent: "Dart/3.5 (dart:io)",
 			Details: 50, PerFetch: 10, Learn: 5,
-			SeedFile: "epdk_seed.json", ListFile: "epdk_list.json",
+			SeedFile: "epdk_seed.json", ListFile: "epdk_list.json", MovesFile: "epdk_moves.json",
 			Area: &BBox{South: 35.8, West: 25.6, North: 42.2, East: 44.9},
 		},
 	}
