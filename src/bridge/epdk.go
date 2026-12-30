@@ -26,7 +26,6 @@ type EPDK struct {
 	Learn     int
 	SeedFile  string
 	ListFile  string
-	MovesFile string
 	FixedList bool
 	Area      *BBox
 
@@ -36,7 +35,6 @@ type EPDK struct {
 	listRetryAt  time.Time
 	listFailures int
 	smaller      int
-	moves        map[int64][4]float64
 	details      map[int64]epdkSnapshot
 	warm         bool
 	savedAt      time.Time
@@ -77,13 +75,12 @@ func (e *EPDK) pause(err error) {
 
 func (e *EPDK) Restore(dir string) {
 	e.cacheDir = dir
-	readJSON(e.MovesFile, &e.moves)
 	var list []epdkStation
 	if e.FixedList || !readCache(dir, cacheList, &list) || len(usable(list)) == 0 {
 		list = nil
 		readJSON(e.ListFile, &list)
 	}
-	e.list = e.relocate(usable(list))
+	e.list = usable(list)
 	e.details = map[int64]epdkSnapshot{}
 	for _, path := range []string{e.SeedFile, cachePath(dir, cacheDetails)} {
 		var details map[int64]epdkSnapshot
@@ -136,16 +133,6 @@ func usable(list []epdkStation) []epdkStation {
 		seen[s.ID] = true
 		return bad
 	})
-}
-
-func (e *EPDK) relocate(list []epdkStation) []epdkStation {
-	for i, s := range list {
-		move, ok := e.moves[s.ID]
-		if ok && distance(Station{Lat: s.Lat, Lng: s.Lng}, Station{Lat: move[0], Lng: move[1]}) < 5 {
-			list[i].Lat, list[i].Lng = move[2], move[3]
-		}
-	}
-	return list
 }
 
 type epdkStation struct {
@@ -210,7 +197,6 @@ func (e *EPDK) refreshList(ctx context.Context) error {
 		}
 		return err
 	}
-	e.relocate(list)
 	e.classify(ctx, list)
 	e.list, e.listAt, e.listFailures, e.smaller = list, time.Now(), 0, 0
 	writeCache(e.cacheDir, cacheList, list)
