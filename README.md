@@ -66,7 +66,7 @@ Araç yazılımın uyumlu değilse program herhangi bir değişiklik yapmadan du
 | `epdk_list.json`, `epdk_seed.json` | Paketle birlikte gelen istasyon ve fiyat verilerini içerir. |
 | `logos.json`, `charge_logos/` | Şarj ağı işletmecilerinin logolarını içerir. |
 
-Bu dosyalar `charge-bridge/` klasöründe bulunur. Programların kaynak kodları ise `src/` klasöründedir:
+Bu dosyalar Releases sayfasındaki `charge-bridge.tar.gz` paketinde bulunur. Programların kaynak kodları ise `src/` klasöründedir:
 
 | Dosya / Klasör | Derlenen program |
 |---|---|

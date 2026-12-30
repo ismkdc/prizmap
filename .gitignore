@@ -1,2 +1,5 @@
 .DS_Store
 *.tar.gz
+charge-bridge/charge-bridge
+charge-bridge/charge-inject
+charge-bridge/charge-hook.so
