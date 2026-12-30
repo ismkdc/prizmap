@@ -1,67 +1,68 @@
 # Prizmap
 
-ZES, Trugo, Eşarj gibi firmaların Türkiye'deki şarj istasyonlarını Tesla'nın kendi haritasında gösterir.
+Tesla'nın haritasına ZES, Trugo, Eşarj ve diğer firmaların şarj istasyonlarını ekler.
 
-<img src="docs/harita.jpg" alt="Tesla haritasında firma logolu şarj istasyonları ve yakındaki şarj listesi" width="700">
+<img src="docs/harita.jpg" alt="Tesla haritasında şarj istasyonları" width="700">
 
-*Emülatör görüntüsü*
+- İstasyonları haritada firma logolarıyla görürsün.
+- Bir istasyona dokununca gücü, kWh fiyatı ve boş yer olup olmadığı çıkar.
+- "Yakındaki Şarj Yeri" listesinde bütün firmalar yer alır. Haritayı kaydırdıkça liste de yenilenir.
+- Hızlı şarj istasyonuna rota oluşturduğunda araç bataryayı yolda şarja hazırlar.
 
-- İstasyonlar haritada firma logosuyla görünür. Gücü, kWh fiyatı ve o an boş olup olmadığı da yazar.
-- Hızlı şarj istasyonuna rota oluşturduğunda araç bataryayı şarja hazırlar (ön koşullandırma).
-- "Yakındaki Şarj Yeri" listesinde bütün firmalar çıkar. Haritayı kaydırınca liste baktığın bölgeye göre yenilenir.
+Tesla'nın sistem dosyalarına dokunmaz. Aracı yeniden başlatman ekranı eski hâline döndürür.
 
-Tesla'nın sistem dosyalarına dokunmaz. Aracı yeniden başlattığında ekran eski hâline döner.
-
-> **Uyarı:** Bu resmî bir Tesla ürünü değil. Aracın ekran yazılımına müdahale ettiği için ekran donabilir ya da yeniden başlayabilir, garantin de etkilenebilir. Riski sana ait. Yalnızca kendi aracına ve araç park hâlindeyken kur.
+> **Uyarı:** Bu proje Tesla'ya ait değil. Aracın ekran yazılımına müdahale ettiği için ekran donabilir veya yeniden başlayabilir, aracın garantisi de etkilenebilir. Kurarsan riski üstlenmiş olursun. Kurulumu yalnızca kendi aracında ve park hâlindeyken yap.
 
 ## Gerekenler
 
-- Araçta root SSH erişimi
+- Araca root yetkisiyle SSH erişimi
 - 2026.2 veya daha yeni araç yazılımı
 
-Program açılırken ihtiyaç duyduğu fonksiyonların araçta olup olmadığına bakar. Eksik varsa hiçbir şeyi değiştirmez, istasyonlar da görünmez. Önceki bir sürümü araçta 2026.2.9.1 ile, bu sürümü emülatörde daha yeni bir yazılımla denedik. Diğer yazılım sürümlerini denemedik.
+Araç yazılımın uyumlu değilse program hiçbir şeyi değiştirmeden durur. Önceki bir sürümü 2026.2.9.1 yüklü bir araçta çalıştı, diğer yazılımlarda henüz denenmedi.
 
 ## Kurulum
 
-1. [Releases](../../releases) sayfasından `charge-bridge.tar.gz` dosyasını indir ve araca kopyala:
+1. [Releases](../../releases) sayfasından `charge-bridge.tar.gz` dosyasını indirip araca kopyala:
 
    ```
    scp charge-bridge.tar.gz root@ARAÇ_IP:/home/
    ```
 
-2. Araç P'deyken SSH ile bağlan ve şunları çalıştır:
+2. Araç P'deyken SSH ile bağlanıp şu komutları çalıştır:
 
    ```
    cd /home && tar xzf charge-bridge.tar.gz
    bash /home/charge-bridge/charge.sh start
    ```
 
-3. İki dakika bekleyip kontrol et. `hook in interface: yes` yazıyorsa çalışıyordur:
+3. İki dakika sonra durumu kontrol et:
 
    ```
    bash /home/charge-bridge/charge.sh status
    ```
 
+   Çıktıda `hook in interface: yes` yazıyorsa kurulum tamamdır.
+
 | Komut | Ne yapar |
 |---|---|
 | `charge.sh start` | Kurar ve başlatır |
-| `charge.sh status` | Durumu gösterir, hiçbir şeyi değiştirmez |
+| `charge.sh status` | Çalışıp çalışmadığını gösterir |
 | `charge.sh remove` | Kaldırır |
 
-**Araç yeniden başladığında** program kendiliğinden açılmaz, `start` komutunu tekrar çalıştırman gerekir.
+**Araç yeniden başlarsa** `start` komutunu bir daha çalıştır, program kendi kendine açılmaz.
 
-**Güncelleme:** Yeni paketi eskisinin üstüne aç, ekranı yeniden başlat ve `start` komutunu çalıştır. Eskisini kaldırmana gerek yok.
+**Güncellemek için** yeni paketi eskisinin üstüne aç, ekranı yeniden başlat ve `start` komutunu çalıştır.
 
-**Dikkat:** Paket çalışırken `xpin exceptions list` çalıştırma ve `/sys/kernel/security/xpin/exceptions` dosyasını okuma. Sistem çökebilir ve ekran yeniden başlar. `xpin exceptions clear` komutunu da kullanma, aracın kendi izinlerini de siler.
+**Dikkat:** Program çalışırken `xpin exceptions list` komutunu kullanma ve `/sys/kernel/security/xpin/exceptions` dosyasını açma, sistem çökebilir. `xpin exceptions clear` komutunu da kullanma, aracın kendi izinlerini siler.
 
 ## Nasıl çalışır
 
 | Dosya | Görevi |
 |---|---|
-| `charge-bridge` | İstasyon, fiyat ve doluluk bilgilerini indirip araca kaydeder |
-| `charge-inject` | `charge-hook.so` dosyasını çalışan arayüze (`QtCar`) `ptrace` + `dlopen` ile yükler |
-| `charge-hook.so` | Arayüzün harita fonksiyonlarına bağlanır |
-| `charge.sh` | Kurar, durumu gösterir, kaldırır |
+| `charge-bridge` | İstasyon, fiyat ve doluluk bilgilerini indirir |
+| `charge-inject` | `charge-hook.so` dosyasını çalışan arayüze (`QtCar`) yükler (`ptrace` + `dlopen`) |
+| `charge-hook.so` | İstasyonları haritaya ekler |
+| `charge.sh` | Kurulum ve kaldırma komutları |
 | `config.json` | Ayarlar |
 | `epdk_list.json`, `epdk_seed.json`, `ocm.json` | Paketle birlikte gelen istasyon ve fiyat verileri |
 | `logos.json`, `charge_logos/` | Firma logoları |
@@ -74,7 +75,7 @@ Bu dosyalar `charge-bridge/` klasöründe. Programların kaynak kodu ise `src/` 
 | `src/hook/inject.c` | `charge-inject` |
 | `src/bridge/` | `charge-bridge` |
 
-`charge-hook.so`, `mount --bind` ile `/usr/tesla/UI/apps/ChargeBridge/` altında gösterilir. XPin'e yalnızca bu paketin dosyaları için istisna eklenir.
+`charge-hook.so` dosyası `mount --bind` ile `/usr/tesla/UI/apps/ChargeBridge/` klasörüne bağlanır. XPin'de yalnızca bu paketin dosyalarına izin verilir.
 
 ### Kaynaktan derleme
 
@@ -84,12 +85,12 @@ Docker ve Go 1.24 veya daha yenisi gerekir:
 src/build.sh
 ```
 
-Derlenen programlar `charge-bridge/` klasörüne yazılır, `charge-bridge.tar.gz` de yeniden oluşturulur.
+Komut, programları `charge-bridge/` klasörüne derler ve `charge-bridge.tar.gz` paketini hazırlar.
 
 <details>
-<summary>Bağlanılan fonksiyonlar</summary>
+<summary>Kullanılan arayüz fonksiyonları</summary>
 
-Adresler `libQtCarGUI.so.1.0.0` dosyasına ait ve yalnızca bilgi için. Program fonksiyonları çalışırken adlarıyla bulur.
+Adresler `libQtCarGUI.so.1.0.0` dosyasından alındı, yalnızca bilgi amaçlıdır. Program fonksiyonları adlarıyla bulur.
 
 | Fonksiyon | 2026.2.9.1 | Ne için |
 |---|---|---|
@@ -100,13 +101,13 @@ Adresler `libQtCarGUI.so.1.0.0` dosyasına ait ve yalnızca bilgi için. Program
 | `DestinationChargerAvailabilityMarker::draw` | `0x335de90` | Pine logo çizer |
 | `DestinationChargerAvailabilityMarker::drawSelected` | `0x335e710` | Seçili pine logo çizer |
 | `NativeMapView::dragged` | `0x3395640` | Haritanın elle kaydırıldığını anlar |
-| `NativeMapView::mapReleased` | `0x338c260` | Parmak kalkınca yenilemeyi 1,6 sn sonraya kurar |
+| `NativeMapView::mapReleased` | `0x338c260` | Parmağını kaldırdıktan 1,6 saniye sonra listeyi yeniletir |
 | `LocationSearchController::setSearchCenterByTrackingMode` | `0x2fa6c40` | Arama denetleyicisini bulur |
-| `LocationSearchController::chargerSearch` | `0x2fa8d60` | Süre dolunca kaydırılan bölgeyi aratır |
-| `NavigationWindow::fitLocationsForChargerSearch` | `0x31b9c40` | Bu yenilemede haritanın kendi kendine yakınlaşmasını önler |
-| `NativeMapView::setVisualCenter` | `0x3394490` | Bu yenilemede haritanın geri kaymasını önler |
+| `LocationSearchController::chargerSearch` | `0x2fa8d60` | Kaydırdığın bölgede yeniden arama yapar |
+| `NavigationWindow::fitLocationsForChargerSearch` | `0x31b9c40` | Liste yenilenirken haritanın yakınlaşmasını önler |
+| `NativeMapView::setVisualCenter` | `0x3394490` | Liste yenilenirken haritanın kaymasını önler |
 
-Hook'un çağırdığı fonksiyonlar:
+Doğrudan çağrılan fonksiyonlar:
 
 | Fonksiyon | 2026.2.9.1 |
 |---|---|
@@ -122,11 +123,11 @@ Hook'un çağırdığı fonksiyonlar:
 ## Veri kaynakları
 
 - [EPDK](https://www.epdk.gov.tr): istasyon, fiyat ve doluluk
-- [Open Charge Map](https://openchargemap.org) ve katkıcıları, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Verinin yalnızca kullandığımız kısmı pakette.
+- [Open Charge Map](https://openchargemap.org) ve katkıcıları, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yalnızca gereken alanlar pakete eklendi.
 - [NDW](https://opendata.ndw.nu): Hollanda istasyonları
 
-Firma adları ve logoları kendi sahiplerine aittir, burada yalnızca istasyonları ayırt etmek için kullanılıyor. Tesla, Tesla, Inc. şirketinin markasıdır. Bu projenin Tesla ile bir bağlantısı yok.
+Firma adları ve logoları sahiplerine aittir, yalnızca istasyonları ayırt etmek için kullanılır. Tesla, Tesla, Inc. şirketinin tescilli markasıdır.
 
 ## Lisans
 
-Kod [MIT](LICENSE) lisansıyla paylaşılıyor. İstasyon verileri ve firma logoları bu lisansın dışında, onlar için kendi kaynaklarının koşulları geçerli.
+Kod [MIT lisansıyla](LICENSE) yayımlanır. İstasyon verileri ve firma logoları bu lisansın kapsamında değildir.
