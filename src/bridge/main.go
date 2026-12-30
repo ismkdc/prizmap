@@ -30,16 +30,15 @@ type Config struct {
 	MemoryMB      int64
 	OverpassURL   string
 	OCPI          []OCPI
-	OCPIDumps     []OCPIDump
 	EPDK          *EPDK
 	LogosFile     string
 	Files         []string
 }
 
 func loadConfig(path string) (Config, error) {
-	c := Config{
-		DataDir: "/home/tesla/.Tesla/data", RadiusKM: 150, PollSeconds: 120, StaticHours: 24, MaxStations: 3000,
-		CacheDir: "/home/tesla/.Tesla/data/charge-bridge", MemoryMB: 64,
+	c := defaults()
+	if path == "" {
+		return c, nil
 	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -56,9 +55,6 @@ func loadConfig(path string) (Config, error) {
 
 func (c Config) sources() []Source {
 	var out []Source
-	for i := range c.OCPIDumps {
-		out = append(out, &c.OCPIDumps[i])
-	}
 	for _, o := range c.OCPI {
 		out = append(out, o)
 	}
@@ -126,10 +122,7 @@ func NewBridge(c Config) *Bridge {
 }
 
 func (b *Bridge) fresh(src Source, last snapshot, now time.Time) bool {
-	switch src := src.(type) {
-	case *OCPIDump:
-		return !last.at.IsZero() && now.Sub(last.at) < 5*time.Minute &&
-			distance(last.center, b.center) < src.radius()*1000/3
+	switch src.(type) {
 	case OSM:
 		return !last.at.IsZero() &&
 			now.Sub(last.at) < time.Duration(b.cfg.StaticHours)*time.Hour &&
@@ -287,7 +280,7 @@ func (b *Bridge) publish(all []Station, now time.Time) error {
 }
 
 func main() {
-	path := flag.String("config", "/home/tesla/charge-bridge/config.json", "")
+	path := flag.String("config", "", "")
 	once := flag.Bool("once", false, "")
 	flag.Parse()
 	cfg, err := loadConfig(*path)

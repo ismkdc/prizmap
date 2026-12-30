@@ -120,12 +120,6 @@ func (b BBox) Center() (lat, lng float64) {
 	return (b.South + b.North) / 2, (b.West + b.East) / 2
 }
 
-func (b BBox) Within(radiusKM float64) BBox {
-	lat, lng := b.Center()
-	near := Around(lat, lng, radiusKM)
-	return BBox{max(b.South, near.South), max(b.West, near.West), min(b.North, near.North), min(b.East, near.East)}
-}
-
 func Around(lat, lng, radiusKM float64) BBox {
 	dLat := radiusKM / 111.32
 	dLng := radiusKM / (111.32 * math.Max(math.Cos(lat*math.Pi/180), 0.01))

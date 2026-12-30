@@ -100,7 +100,7 @@ halt() {
 
 run() {
   case "$1" in
-  bridge) chpst -u tesla:tesla ./charge-bridge -config config.json ;;
+  bridge) chpst -u tesla:tesla ./charge-bridge ;;
   hook) ./charge-inject QtCar "$HOOK" 30 ;;
   esac
 }
@@ -132,7 +132,7 @@ start() {
   rm -rf "$RUNTIME/log"
   mkdir -p "$RUNTIME"
   chmod 755 "$RUNTIME"
-  for file in config.json logos.json epdk_seed.json epdk_list.json; do stage "$file" 644; done
+  for file in logos.json epdk_seed.json epdk_list.json; do stage "$file" 644; done
   for file in charge-inject charge-bridge; do
     stage "$file" 755
     trust "$RUNTIME/$file" || fail "XPin exception refused for $file, interface untouched"
