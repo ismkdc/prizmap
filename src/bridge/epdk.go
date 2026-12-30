@@ -294,10 +294,19 @@ func (e *EPDK) Fetch(ctx context.Context, b BBox) ([]Station, error) {
 	}
 	out := make([]Station, 0, len(near))
 	for _, s := range near {
-		out = append(out, s.station(e.details[s.ID], time.Now().In(turkeyTime)))
+		out = append(out, withListedPrice(s.station(e.details[s.ID], time.Now().In(turkeyTime))))
 	}
 	shareBrandPrices(out, func(i int) bool { return time.Since(e.details[near[i].ID].At) < pricesAge })
 	return out, nil
+}
+
+var listedACPrices = map[string]float64{"zes": 10.99, "trugo": 9.95, "eşarj": 9.90}
+
+func withListedPrice(s Station) Station {
+	if price, ok := listedACPrices[strings.ToLower(s.Operator)]; ok && s.Price == nil && s.PowerType() == "AC" {
+		s.Price = &Price{Currency: "TRY", PerKWh: price}
+	}
+	return s
 }
 
 func shareBrandPrices(stations []Station, recent func(int) bool) {
